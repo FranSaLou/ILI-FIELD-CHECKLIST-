@@ -357,6 +357,12 @@
     background: var(--ok);
     border-color: var(--ok);
   }
+  .check-item.na .check-box {
+    border-style: dashed;
+    border-color: var(--muted);
+    color: var(--muted);
+    font-size: 0.65rem;
+  }
   .check-body { flex: 1; min-width: 0; cursor: pointer; }
   .check-title {
     font-size: 0.92rem;
@@ -366,6 +372,22 @@
     text-decoration: line-through;
     color: var(--muted);
   }
+  .check-item.na .check-title {
+    color: var(--muted);
+    font-style: italic;
+  }
+  .na-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    margin-left: 6px;
+    font-style: normal;
+  }
   .check-meta {
     font-size: 0.76rem;
     color: var(--accent);
@@ -373,18 +395,26 @@
   }
   .item-actions {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     flex-shrink: 0;
+    align-items: center;
   }
   .icon-btn {
     background: var(--surface-2);
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: 8px;
-    width: 34px;
     height: 34px;
+    min-width: 34px;
+    padding: 0 7px;
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .icon-btn.na-active {
+    border-color: var(--muted);
+    color: var(--muted);
+    background: var(--bg);
   }
   .add-row {
     display: flex;
@@ -764,7 +794,9 @@ const DEFAULT_CATS = {
 
 function createDefaultState() {
   const checked = {};
+  const na = {};
   const notes = {};
+  const edits = {};
   const custom = { equip: [], tools: [], consumables: [], ppe: [], vehicle: [] };
   return {
     activeTab: 0,
@@ -783,7 +815,9 @@ function createDefaultState() {
     ],
     modules: { clean: true, cal: true, geo: false, mfl: false, agm: true, trap: true },
     checked,
+    na,
     notes,
+    edits,
     custom
   };
 }
@@ -795,7 +829,13 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
-    return Object.assign(createDefaultState(), parsed);
+    const def = createDefaultState();
+    return Object.assign(def, parsed, {
+      na: Object.assign({}, def.na, parsed.na),
+      edits: Object.assign({}, def.edits, parsed.edits),
+      notes: Object.assign({}, def.notes, parsed.notes),
+      checked: Object.assign({}, def.checked, parsed.checked)
+    });
   } catch (e) {
     return createDefaultState();
   }
@@ -805,6 +845,14 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {}
+}
+
+function getItemText(id, fallbackText) {
+  return (state.edits && state.edits[id] !== undefined) ? state.edits[id] : fallbackText;
+}
+
+function isItemResolved(id) {
+  return !!(state.checked[id] || (state.na && state.na[id]));
 }
 
 function getActiveDiameters() {
@@ -824,20 +872,20 @@ function buildEquipGroups() {
         groups.push({
           key: `${mod.id}_${dKey}`,
           title: `${mod.label} — ${d}`,
-          items: mod.items.map((txt, idx) => ({
-            id: `eq_${mod.id}_${dKey}_${idx}`,
-            text: txt.replace(/\{D\}/g, d)
-          }))
+          items: mod.items.map((txt, idx) => {
+            const id = `eq_${mod.id}_${dKey}_${idx}`;
+            return { id, text: getItemText(id, txt.replace(/\{D\}/g, d)) };
+          })
         });
       });
     } else {
       groups.push({
         key: mod.id,
         title: mod.label,
-        items: mod.items.map((txt, idx) => ({
-          id: `eq_${mod.id}_${idx}`,
-          text: txt
-        }))
+        items: mod.items.map((txt, idx) => {
+          const id = `eq_${mod.id}_${idx}`;
+          return { id, text: getItemText(id, txt) };
+        })
       });
     }
   });
@@ -845,17 +893,14 @@ function buildEquipGroups() {
 }
 
 function getCategoryItems(catKey) {
-  const base = (DEFAULT_CATS[catKey] || []).map((text, idx) => ({
-    id: `${catKey}_${idx}`,
-    text,
-    isCustom: false
-  }));
-  const extra = (state.custom[catKey] || []).map((text, idx) => ({
-    id: `${catKey}_c_${idx}`,
-    text,
-    isCustom: true,
-    customIdx: idx
-  }));
+  const base = (DEFAULT_CATS[catKey] || []).map((text, idx) => {
+    const id = `${catKey}_${idx}`;
+    return { id, text: getItemText(id, text), isCustom: false };
+  });
+  const extra = (state.custom[catKey] || []).map((text, idx) => {
+    const id = `${catKey}_c_${idx}`;
+    return { id, text: getItemText(id, text), isCustom: true, customIdx: idx };
+  });
   return base.concat(extra);
 }
 
@@ -874,7 +919,7 @@ function getTabCounts() {
   buildEquipGroups().forEach(g => g.items.forEach(it => equipIds.push(it.id)));
   (state.custom.equip || []).forEach((_, idx) => equipIds.push(`equip_c_${idx}`));
 
-  const countDone = arr => arr.filter(id => !!state.checked[id]).length;
+  const countDone = arr => arr.filter(id => isItemResolved(id)).length;
   const cats = ['tools', 'consumables', 'ppe', 'vehicle'].map(c => {
     const ids = getCategoryItems(c).map(i => i.id);
     return { done: countDone(ids), total: ids.length };
@@ -1033,16 +1078,21 @@ function renderModules() {
 }
 
 function renderCheckRow(item, catKey) {
-  const done = !!state.checked[item.id];
+  const isNa = !!(state.na && state.na[item.id]);
+  const done = !isNa && !!state.checked[item.id];
   const note = state.notes[item.id] || '';
+  const cls = isNa ? 'na' : (done ? 'done' : '');
+  const boxMark = isNa ? 'N/A' : (done ? '✓' : '');
   return `
-    <div class="check-item ${done ? 'done' : ''}">
-      <div class="check-box" data-toggle="${escapeHtml(item.id)}">${done ? '✓' : ''}</div>
+    <div class="check-item ${cls}">
+      <div class="check-box" data-toggle="${escapeHtml(item.id)}">${boxMark}</div>
       <div class="check-body" data-toggle="${escapeHtml(item.id)}">
-        <div class="check-title">${escapeHtml(item.text)}</div>
+        <div class="check-title">${escapeHtml(item.text)}${isNa ? '<span class="na-tag">N/A</span>' : ''}</div>
         ${note ? `<div class="check-meta">📝 ${escapeHtml(note)}</div>` : ''}
       </div>
       <div class="item-actions">
+        <button type="button" class="icon-btn ${isNa ? 'na-active' : ''}" title="No Aplica (N/A)" data-na="${escapeHtml(item.id)}">N/A</button>
+        <button type="button" class="icon-btn" title="Editar ítem" data-edit="${escapeHtml(item.id)}" data-text="${escapeHtml(item.text)}">✏️</button>
         <button type="button" class="icon-btn" title="Nota / Cantidad" data-note="${escapeHtml(item.id)}">💬</button>
         ${item.isCustom ? `<button type="button" class="icon-btn" title="Eliminar" data-del-custom="${catKey}:${item.customIdx}">🗑️</button>` : ''}
       </div>
@@ -1054,10 +1104,43 @@ function bindCheckListEvents(container) {
   container.querySelectorAll('[data-toggle]').forEach(el => {
     el.addEventListener('click', () => {
       const id = el.getAttribute('data-toggle');
-      state.checked[id] = !state.checked[id];
+      if (state.na && state.na[id]) {
+        delete state.na[id];
+        state.checked[id] = true;
+      } else {
+        state.checked[id] = !state.checked[id];
+      }
       saveState();
       renderAllLists();
       updateProgress();
+    });
+  });
+  container.querySelectorAll('[data-na]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-na');
+      if (!state.na) state.na = {};
+      if (state.na[id]) {
+        delete state.na[id];
+      } else {
+        state.na[id] = true;
+        delete state.checked[id];
+      }
+      saveState();
+      renderAllLists();
+      updateProgress();
+    });
+  });
+  container.querySelectorAll('[data-edit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-edit');
+      const currentText = getItemText(id, btn.getAttribute('data-text') || '');
+      const next = prompt('Modificar ítem:', currentText);
+      if (next !== null && next.trim()) {
+        if (!state.edits) state.edits = {};
+        state.edits[id] = next.trim();
+        saveState();
+        renderAllLists();
+      }
     });
   });
   container.querySelectorAll('[data-note]').forEach(btn => {
@@ -1087,12 +1170,10 @@ function bindCheckListEvents(container) {
 function renderEquipTab() {
   const dict = I18N[state.lang] || I18N.es;
   const groups = buildEquipGroups();
-  const customEquip = (state.custom.equip || []).map((text, idx) => ({
-    id: `equip_c_${idx}`,
-    text,
-    isCustom: true,
-    customIdx: idx
-  }));
+  const customEquip = (state.custom.equip || []).map((text, idx) => {
+    const id = `equip_c_${idx}`;
+    return { id, text: getItemText(id, text), isCustom: true, customIdx: idx };
+  });
 
   const container = document.getElementById('equipContainer');
   let html = groups.map(g => `
@@ -1164,7 +1245,7 @@ function renderAllLists() {
 function updateProgress() {
   const ids = getAllCheckableIds();
   const total = ids.length;
-  const done = ids.filter(id => !!state.checked[id]).length;
+  const done = ids.filter(id => isItemResolved(id)).length;
   const pct = total ? Math.round((done / total) * 100) : 0;
   document.getElementById('progCount').textContent = `${done} / ${total}`;
   document.getElementById('progPct').textContent = `${pct}%`;
@@ -1204,7 +1285,8 @@ function buildReportText() {
   const appendSection = (title, items) => {
     lines.push(``, `*${title.toUpperCase()}:*`);
     items.forEach(it => {
-      const mark = state.checked[it.id] ? '✅' : '⏳';
+      const isNa = !!(state.na && state.na[it.id]);
+      const mark = isNa ? '➖ [N/A]' : (state.checked[it.id] ? '✅' : '⏳');
       const note = state.notes[it.id] ? ` [${state.notes[it.id]}]` : '';
       lines.push(`${mark} ${it.text}${note}`);
     });
@@ -1212,7 +1294,10 @@ function buildReportText() {
 
   buildEquipGroups().forEach(g => appendSection(g.title, g.items));
   if (state.custom.equip.length) {
-    appendSection('Equipos Adicionales', state.custom.equip.map((t, i) => ({ id: `equip_c_${i}`, text: t })));
+    appendSection('Equipos Adicionales', state.custom.equip.map((t, i) => {
+      const id = `equip_c_${i}`;
+      return { id, text: getItemText(id, t) };
+    }));
   }
   appendSection('Herramientas Manuales', getCategoryItems('tools'));
   appendSection('Consumibles', getCategoryItems('consumables'));
@@ -1285,6 +1370,7 @@ function init() {
   document.getElementById('btnUncheckAll').addEventListener('click', () => {
     if (confirm('¿Destildar todos los ítems para iniciar una nueva campaña?')) {
       state.checked = {};
+      state.na = {};
       saveState();
       renderAllLists();
       updateProgress();
