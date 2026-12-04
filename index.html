@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ILI FIELD CHECKLIST v1.3.1 — Fran SaLou</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface-2: #21262d;
+    --border: #30363d;
+    --text: #f0f6fc;
+    --muted: #8b949e;
+    --accent: #f59e0b;
+    --accent-fg: #0d1117;
+    --ok: #10b981;
+    --danger: #ef4444;
+    --shadow: 0 4px 14px rgba(0,0,0,0.35);
+  }
+  [data-theme="light"] {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #59636e;
+    --accent: #d97706;
+    --accent-fg: #ffffff;
+    --ok: #059669;
+    --danger: #dc2626;
+    --shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  [data-theme="amber"] {
+    --bg: #0c0904;
+    --surface: #171208;
+    --surface-2: #241b0c;
+    --border: #3d2e14;
+    --text: #fde68a;
+    --muted: #b48a46;
+    --accent: #f59e0b;
+    --accent-fg: #0c0904;
+    --ok: #84cc16;
+    --danger: #f87171;
+    --shadow: 0 4px 14px rgba(0,0,0,0.6);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+    line-height: 1.4;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #b45309);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .brand-text h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-text span {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .version-badge {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 4px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .progress-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .progress-meta strong { color: var(--text); }
+  .progress-bar {
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--ok);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .tabs-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .tabs-nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  .tab-pill {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.2);
+  }
+  .tab-btn:not(.active) .tab-pill {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input[type="text"], input[type="date"], select {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 10px 11px;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  .duct-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .duct-row-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr auto auto;
+    gap: 8px;
+    align-items: center;
+  }
+  @media (max-width: 520px) {
+    .duct-row-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .stepper button {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    width: 32px;
+    height: 34px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .stepper span {
+    min-width: 34px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.88rem;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-accent {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+  .btn-ok {
+    background: var(--ok);
+    color: #fff;
+    border-color: var(--ok);
+  }
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border-color: var(--danger);
+    padding: 7px 10px;
+  }
+  .module-chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
+  }
+  .chip-toggle {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .chip-toggle.on {
+    border-color: var(--accent);
+    background: rgba(245, 158, 11, 0.14);
+  }
+  .summary-strip {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    font-size: 0.82rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 2px solid var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    cursor: pointer;
+    font-weight: 900;
+    color: #fff;
+  }
+  .check-item.done .check-box {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+  .check-body { flex: 1; min-width: 0; cursor: pointer; }
+  .check-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .check-item.done .check-title {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .check-meta {
+    font-size: 0.76rem;
+    color: var(--accent);
+    margin-top: 3px;
+  }
+  .item-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .add-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    z-index: 50;
+  }
+  .bottom-bar .btn { flex: 1; max-width: 340px; padding: 12px; }
+  .changelog li { font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+  @media print {
+    body { background: #fff !important; color: #000 !important; padding: 0; }
+    header, .tabs-nav, .bottom-bar, .no-print, .item-actions, .add-row { display: none !important; }
+    .tab-panel { display: block !important; }
+    #panel-0, #panel-6 { display: none !important; }
+    .print-header { display: block !important; }
+    .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; }
+    .check-box { border: 1.5px solid #000; color: #000; }
+  }
+  .print-header { display: none; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+  .print-signs { display: none; }
+  @media print {
+    .print-signs {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 36px;
+      text-align: center;
+    }
+    .sign-line { border-top: 1px solid #000; padding-top: 6px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 7h20M2 17h20"/>
+          <rect x="6" y="9" width="12" height="6" rx="2"/>
+          <path d="M4 9v6M20 9v6M10 9v6M14 9v6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 data-i18n="appTitle">ILI FIELD CHECKLIST</h1>
+        <span data-i18n="appSub">Control Pre-Campaña de Inspección de Ductos</span>
+      </div>
+    </div>
+    <span class="version-badge">v1.3.1</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span data-i18n="overallProgress">Progreso general de carga</span>
+      <span><strong id="progCount">0 / 0</strong> (<span id="progPct">0%</span>)</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+  </div>
+</header>
+
+<nav class="tabs-nav" id="tabsNav"></nav>
+
+<main>
+  <div class="print-header" id="printHeader"></div>
+
+  <!-- TAB 1: OPERACIÓN -->
+  <section class="tab-panel active" id="panel-0">
+    <div class="card">
+      <h2 class="card-title" data-i18n="secOpData">Datos de la Campaña</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label data-i18n="lblClient">Cliente / Operadora</label>
+          <input type="text" id="opClient" placeholder="Ej. Pampa Energía / Tecpetrol">
+        </div>
+        <div class="field">
+          <label data-i18n="lblLocation">Locación / Yacimiento</label>
+          <input type="text" id="opLocation" placeholder="Ej. Rincón de los Sauces">
+        </div>
+        <div class="field">
+          <label data-i18n="lblDate">Fecha de Salida</label>
+          <input type="date" id="opDate">
+        </div>
+        <div class="field">
+          <label data-i18n="lblCrew">Cuadrilla / Móvil</label>
+          <input type="text" id="opCrew" placeholder="Ej. Unidad ILI-02">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" data-i18n="secResp">Responsables de Control</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label data-i18n="lblAssembler">Responsable de Armado</label>
+          <input type="text" id="opAssembler" placeholder="Nombre y apellido">
+        </div>
+        <div class="field">
+          <label data-i18n="lblController">Controlador del Checklist</label>
+          <input type="text" id="opController" placeholder="Nombre y apellido">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">
+        <span data-i18n="secDucts">Ductos, Pulgadas y Corridas</span>
+        <button type="button" class="btn btn-accent" id="addDuctBtn" style="padding:6px 10px;font-size:0.78rem;">+ <span data-i18n="btnAddDuct">Agregar Ducto</span></button>
+      </h2>
+      <div id="ductsList"></div>
+      <div class="summary-strip" id="ductsSummary"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" data-i18n="secModules">Equipos a Utilizar en Campaña</h2>
+      <div class="module-chips" id="moduleChips"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: EQUIPOS CONCATENADOS -->
+  <section class="tab-panel" id="panel-1">
+    <div id="equipContainer"></div>
+  </section>
+
+  <!-- TAB 3: HERRAMIENTAS -->
+  <section class="tab-panel" id="panel-2">
+    <div class="card" id="cat-tools"></div>
+  </section>
+
+  <!-- TAB 4: CONSUMIBLES -->
+  <section class="tab-panel" id="panel-3">
+    <div class="card" id="cat-consumables"></div>
+  </section>
+
+  <!-- TAB 5: EPP -->
+  <section class="tab-panel" id="panel-4">
+    <div class="card" id="cat-ppe"></div>
+  </section>
+
+  <!-- TAB 6: VEHÍCULO -->
+  <section class="tab-panel" id="panel-5">
+    <div class="card" id="cat-vehicle"></div>
+  </section>
+
+  <!-- TAB 7: CONFIG & REPORTE -->
+  <section class="tab-panel" id="panel-6">
+    <div class="card">
+      <h2 class="card-title" data-i18n="secAppearance">Idioma y Tema Visual</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label data-i18n="lblLang">Idioma de la Interfaz</label>
+          <select id="cfgLang">
+            <option value="es">Español (ES)</option>
+            <option value="en">English (EN)</option>
+            <option value="pt">Português (PT)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="lblTheme">Tema de Pantalla</label>
+          <select id="cfgTheme">
+            <option value="dark">Oscuro Industrial</option>
+            <option value="light">Claro Galpón / Sol</option>
+            <option value="amber">Ámbar Nocturno</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" data-i18n="secSummary">Resumen por Rubro</h2>
+      <div id="summaryBreakdown"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" data-i18n="secBackup">Gestión de Datos</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn" id="btnUncheckAll" data-i18n="btnUncheck">Destildar todo (Nueva salida)</button>
+        <button type="button" class="btn" id="btnExportJson" data-i18n="btnExportJson">Exportar respaldo .JSON</button>
+        <button type="button" class="btn" id="btnImportJson" data-i18n="btnImportJson">Importar .JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;">
+        <button type="button" class="btn btn-danger" id="btnResetFactory" data-i18n="btnReset">Restaurar listas base</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span>Historial de Versiones</span><span class="version-badge">v1.3.1</span></h2>
+      <ul class="changelog">
+        <li><strong>v1.3.1</strong> — Encabezado ampliado sin superposiciones, ícono de scraper en ducto y navegación entre solapas corregida.</li>
+        <li><strong>v1.3.0</strong> — Carga de múltiples ductos, selección de múltiples diámetros (4" a 36") y corridas por tramo con desglose en Solapa 2.</li>
+        <li><strong>v1.2.0</strong> — Responsable de armado, controlador del checklist, soporte ES/EN/PT y 3 temas visuales.</li>
+        <li><strong>v1.1.0</strong> — Estructura en 7 solapas operativas con equipos concatenados.</li>
+        <li><strong>v1.0.0</strong> — Prototipo inicial offline con exportación a WhatsApp y PDF.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="print-signs" id="printSigns"></div>
+</main>
+
+<div class="bottom-bar no-print">
+  <button type="button" class="btn btn-ok" id="btnWhatsapp">📲 <span data-i18n="btnWa">Copiar WhatsApp</span></button>
+  <button type="button" class="btn btn-accent" id="btnPrint">🖨️ <span data-i18n="btnPdf">Imprimir / PDF</span></button>
+</div>
+
+<script>
+const STORAGE_KEY = 'ili_field_checklist_v131';
+const DIAMETERS = ['4"','6"','8"','10"','12"','14"','16"','18"','20"','22"','24"','26"','28"','30"','32"','34"','36"'];
+
+const I18N = {
+  es: {
+    appTitle: 'ILI FIELD CHECKLIST',
+    appSub: 'Control Pre-Campaña • Fran SaLou',
+    overallProgress: 'Progreso general de carga',
+    tabs: ['1. Operación','2. Equipos','3. Herramientas','4. Consumibles','5. EPP','6. Vehículo','7. Config'],
+    secOpData: 'Datos de la Campaña',
+    lblClient: 'Cliente / Operadora',
+    lblLocation: 'Locación / Yacimiento',
+    lblDate: 'Fecha de Salida',
+    lblCrew: 'Cuadrilla / Móvil',
+    secResp: 'Responsables de Control',
+    lblAssembler: 'Responsable de Armado',
+    lblController: 'Controlador del Checklist',
+    secDucts: 'Ductos, Pulgadas y Corridas',
+    btnAddDuct: 'Agregar Ducto',
+    secModules: 'Equipos a Utilizar en Campaña',
+    secAppearance: 'Idioma y Tema Visual',
+    lblLang: 'Idioma de la Interfaz',
+    lblTheme: 'Tema de Pantalla',
+    secSummary: 'Resumen por Rubro',
+    secBackup: 'Gestión de Datos',
+    btnUncheck: 'Destildar todo (Nueva salida)',
+    btnExportJson: 'Exportar respaldo .JSON',
+    btnImportJson: 'Importar .JSON',
+    btnReset: 'Restaurar listas base',
+    btnWa: 'Copiar WhatsApp',
+    btnPdf: 'Imprimir / PDF',
+    addPlaceholder: 'Agregar ítem personalizado...',
+    btnAdd: 'Sumar',
+    totalRuns: 'Total corridas:',
+    activeDiams: 'Diámetros activos:',
+    copiedWa: '¡Parte copiado al portapapeles para WhatsApp!'
+  },
+  en: {
+    appTitle: 'ILI FIELD CHECKLIST',
+    appSub: 'Pre-Campaign Pipeline Control • Fran SaLou',
+    overallProgress: 'Overall loading progress',
+    tabs: ['1. Operation','2. Equipment','3. Hand Tools','4. Consumables','5. PPE','6. Vehicle','7. Settings'],
+    secOpData: 'Campaign Details',
+    lblClient: 'Client / Operator',
+    lblLocation: 'Location / Field',
+    lblDate: 'Departure Date',
+    lblCrew: 'Crew / Unit',
+    secResp: 'Control Personnel',
+    lblAssembler: 'Prepared By',
+    lblController: 'Checklist Controller',
+    secDucts: 'Pipelines, Diameters & Runs',
+    btnAddDuct: 'Add Pipeline',
+    secModules: 'Equipment Modules for Campaign',
+    secAppearance: 'Language & Visual Theme',
+    lblLang: 'Interface Language',
+    lblTheme: 'Display Theme',
+    secSummary: 'Category Breakdown',
+    secBackup: 'Data Management',
+    btnUncheck: 'Uncheck all (New run)',
+    btnExportJson: 'Export .JSON backup',
+    btnImportJson: 'Import .JSON',
+    btnReset: 'Reset default lists',
+    btnWa: 'Copy WhatsApp',
+    btnPdf: 'Print / PDF',
+    addPlaceholder: 'Add custom item...',
+    btnAdd: 'Add',
+    totalRuns: 'Total runs:',
+    activeDiams: 'Active diameters:',
+    copiedWa: 'Report copied to clipboard for WhatsApp!'
+  },
+  pt: {
+    appTitle: 'ILI FIELD CHECKLIST',
+    appSub: 'Controle Pré-Campanha de Dutos • Fran SaLou',
+    overallProgress: 'Progresso geral de carga',
+    tabs: ['1. Operação','2. Equipamentos','3. Ferramentas','4. Consumíveis','5. EPI','6. Veículo','7. Config'],
+    secOpData: 'Dados da Campanha',
+    lblClient: 'Cliente / Operadora',
+    lblLocation: 'Locação / Campo',
+    lblDate: 'Data de Saída',
+    lblCrew: 'Equipe / Viatura',
+    secResp: 'Responsáveis pelo Controle',
+    lblAssembler: 'Responsável pela Montagem',
+    lblController: 'Controlador do Checklist',
+    secDucts: 'Dutos, Polegadas e Corridas',
+    btnAddDuct: 'Adicionar Duto',
+    secModules: 'Equipamentos da Campanha',
+    secAppearance: 'Idioma e Tema Visual',
+    lblLang: 'Idioma da Interface',
+    lblTheme: 'Tema de Tela',
+    secSummary: 'Resumo por Categoria',
+    secBackup: 'Gestão de Dados',
+    btnUncheck: 'Desmarcar tudo (Nova saída)',
+    btnExportJson: 'Exportar backup .JSON',
+    btnImportJson: 'Importar .JSON',
+    btnReset: 'Restaurar listas padrão',
+    btnWa: 'Copiar WhatsApp',
+    btnPdf: 'Imprimir / PDF',
+    addPlaceholder: 'Adicionar item personalizado...',
+    btnAdd: 'Adicionar',
+    totalRuns: 'Total de corridas:',
+    activeDiams: 'Diâmetros ativos:',
+    copiedWa: 'Relatório copiado para o WhatsApp!'
+  }
+};
+
+const MODULES_DEF = [
+  { id: 'clean', label: 'Limpieza (Cleaning)', byDiam: true, items: ['Cuerpo Scraper de Limpieza {D}', 'Copas cónicas poliuretano {D} (x4)', 'Discos guía poliuretano {D} (x4)', 'Cepillos circulares / láminas {D}', 'Bumper / nariz amortiguadora {D}'] },
+  { id: 'cal', label: 'Calibración (Gauging)', byDiam: true, items: ['Cuerpo Scraper Calibrador {D}', 'Placas calibradoras aluminio {D} (x2)', 'Discos soporte placa {D}', 'Kit bulonería y arandelas {D}'] },
+  { id: 'geo', label: 'Geométrico / Caliper', byDiam: true, items: ['Herramienta Geométrica / Caliper {D}', 'Brazos sensores / dedos repuesto {D}', 'Odómetros y ruedas repuesto {D}', 'Batería principal Geométrico + respaldo'] },
+  { id: 'mfl', label: 'MFL / Magnético', byDiam: true, items: ['Herramienta MFL {D}', 'Cepillos magnéticos / zapatas {D}', 'Odómetros MFL + resortes repuesto', 'Pack de baterías MFL + cargador', 'Laptop descarga + cables interfaz'] },
+  { id: 'agm', label: 'Tracking / AGM / Pingers', byDiam: false, items: ['Transmisores (Pingers) + soporte magnético', 'Baterías Alcalinas / Litio para Pingers', 'Receptores / Geófonos de superficie (AGM)', 'Antenas y cables de geófono', 'GPS de mano / sincronizador horario'] },
+  { id: 'trap', label: 'Trampas / Lanzadora', byDiam: true, items: ['Bandeja de carga / extracción {D}', 'Empujador / pértiga de carga {D}', 'Manómetro calibrado c/ certificado', 'Válvulas aguja y acoples rápidos'] }
+];
+
+const DEFAULT_CATS = {
+  tools: [
+    'Juego llaves combinadas y de golpe',
+    'Llave torquímetro calibrada + tubos',
+    'Barretas / palancas de fuerza (x2)',
+    'Eslingas certificadas y grilletes',
+    'Tecles / aparejos a cadena',
+    'Detector portátil de gases (Explosímetro)',
+    'Linternas antiexplosivas (ATEX)',
+    'Calibre Vernier y cinta métrica',
+    'Pinza amperométrica / tester digital'
+  ],
+  consumables: [
+    'Trapos industriales / estopa (bolsa)',
+    'Limpiador / solvente dieléctrico en aerosol',
+    'Grasa siliconada y grasa grafitada',
+    'Cinta aisladora, Teflon y cinta duct tape',
+    'Precintos plásticos reforzados (varios)',
+    'O-rings y sellos de repuesto',
+    'Pilas AA / AAA / 9V de respaldo',
+    'Marcadores indelebles y etiquetas de identificación'
+  ],
+  ppe: [
+    'Cascos de seguridad con barbijo',
+    'Lentes de seguridad claros y oscuros',
+    'Guantes de vaqueta / impacto',
+    'Guantes de nitrilo descartables (caja)',
+    'Protección auditiva (copa y endoaural)',
+    'Indumentaria ignífuga (mameluco / camisa y pantalón)',
+    'Botines de seguridad dieléctricos',
+    'Arnés de seguridad con doble cabo de vida',
+    'Botiquín de primeros auxilios completo',
+    'Matafuego ABC vigente (10 kg)'
+  ],
+  vehicle: [
+    'Nivel de aceite, refrigerante y líquido de frenos',
+    'Rueda de auxilio inflada + llave cruz y crique',
+    'Bidón de combustible auxiliar homologado',
+    'Eslinga de remolque y grilletes',
+    'Botiquín vehicular, balizas y chaleco reflectivo',
+    'Cédula verde/azul, VTV y seguro vigente',
+    'Habilitación de ingreso a yacimiento / operadora',
+    'Radio VHF base/handy con frecuencias cargadas',
+    'Sistema de monitoreo satelital / GPS operativo'
+  ]
+};
+
+function createDefaultState() {
+  const checked = {};
+  const notes = {};
+  const custom = { equip: [], tools: [], consumables: [], ppe: [], vehicle: [] };
+  return {
+    activeTab: 0,
+    lang: 'es',
+    theme: 'dark',
+    op: {
+      client: '',
+      location: '',
+      date: new Date().toISOString().slice(0, 10),
+      crew: '',
+      assembler: '',
+      controller: ''
+    },
+    ducts: [
+      { id: 'd1', name: 'Ducto Principal', diam: '12"', runs: 1 }
+    ],
+    modules: { clean: true, cal: true, geo: false, mfl: false, agm: true, trap: true },
+    checked,
+    notes,
+    custom
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(createDefaultState(), parsed);
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function getActiveDiameters() {
+  const set = new Set();
+  state.ducts.forEach(d => { if (d.diam) set.add(d.diam); });
+  return Array.from(set);
+}
+
+function buildEquipGroups() {
+  const diams = getActiveDiameters();
+  const groups = [];
+  MODULES_DEF.forEach(mod => {
+    if (!state.modules[mod.id]) return;
+    if (mod.byDiam) {
+      diams.forEach(d => {
+        groups.push({
+          key: `${mod.id}_${d}`,
+          title: `${mod.label} — ${d}`,
+          items: mod.items.map((txt, idx) => ({
+            id: `eq_${mod.id}_${d}_${idx}`,
+            text: txt.replace(/\{D\}/g, d)
+          }))
+        });
+      });
+    } else {
+      groups.push({
+        key: mod.id,
+        title: mod.label,
+        items: mod.items.map((txt, idx) => ({
+          id: `eq_${mod.id}_${idx}`,
+          text: txt
+        }))
+      });
+    }
+  });
+  return groups;
+}
+
+function getCategoryItems(catKey) {
+  const base = (DEFAULT_CATS[catKey] || []).map((text, idx) => ({
+    id: `${catKey}_${idx}`,
+    text,
+    isCustom: false
+  }));
+  const extra = (state.custom[catKey] || []).map((text, idx) => ({
+    id: `${catKey}_c_${idx}`,
+    text,
+    isCustom: true,
+    customIdx: idx
+  }));
+  return base.concat(extra);
+}
+
+function getAllCheckableIds() {
+  const ids = [];
+  buildEquipGroups().forEach(g => g.items.forEach(it => ids.push(it.id)));
+  (state.custom.equip || []).forEach((_, idx) => ids.push(`equip_c_${idx}`));
+  ['tools', 'consumables', 'ppe', 'vehicle'].forEach(cat => {
+    getCategoryItems(cat).forEach(it => ids.push(it.id));
+  });
+  return ids;
+}
+
+function getTabCounts() {
+  const equipIds = [];
+  buildEquipGroups().forEach(g => g.items.forEach(it => equipIds.push(it.id)));
+  (state.custom.equip || []).forEach((_, idx) => equipIds.push(`equip_c_${idx}`));
+
+  const countDone = arr => arr.filter(id => !!state.checked[id]).length;
+  const cats = ['tools', 'consumables', 'ppe', 'vehicle'].map(c => {
+    const ids = getCategoryItems(c).map(i => i.id);
+    return { done: countDone(ids), total: ids.length };
+  });
+
+  return [
+    null,
+    { done: countDone(equipIds), total: equipIds.length },
+    cats[0],
+    cats[1],
+    cats[2],
+    cats[3],
+    null
+  ];
+}
+
+function applyThemeAndLang() {
+  document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+  const dict = I18N[state.lang] || I18N.es;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById('cfgLang').value = state.lang;
+  document.getElementById('cfgTheme').value = state.theme;
+}
+
+function renderTabs() {
+  const nav = document.getElementById('tabsNav');
+  const dict = I18N[state.lang] || I18N.es;
+  const counts = getTabCounts();
+  nav.innerHTML = dict.tabs.map((label, idx) => {
+    const c = counts[idx];
+    const pill = c ? `<span class="tab-pill">${c.done}/${c.total}</span>` : '';
+    const active = state.activeTab === idx ? 'active' : '';
+    return `<button type="button" class="tab-btn ${active}" data-tab="${idx}">${label}${pill}</button>`;
+  }).join('');
+
+  nav.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-tab'));
+      switchTab(idx);
+    });
+  });
+
+  document.querySelectorAll('.tab-panel').forEach((panel, idx) => {
+    panel.classList.toggle('active', idx === state.activeTab);
+  });
+}
+
+function switchTab(idx) {
+  state.activeTab = idx;
+  saveState();
+  renderTabs();
+  if (idx === 6) renderSummaryBreakdown();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderDucts() {
+  const container = document.getElementById('ductsList');
+  container.innerHTML = state.ducts.map((d, idx) => `
+    <div class="duct-row">
+      <div class="duct-row-grid">
+        <input type="text" value="${escapeHtml(d.name)}" placeholder="Nombre ducto / tramo" data-duct-name="${idx}">
+        <select data-duct-diam="${idx}">
+          ${DIAMETERS.map(dia => `<option value="${dia}" ${d.diam === dia ? 'selected' : ''}>${dia}</option>`).join('')}
+        </select>
+        <div class="stepper">
+          <button type="button" data-run-dec="${idx}">-</button>
+          <span>${d.runs}</span>
+          <button type="button" data-run-inc="${idx}">+</button>
+        </div>
+        ${state.ducts.length > 1 ? `<button type="button" class="btn btn-danger" data-duct-del="${idx}">✕</button>` : '<span></span>'}
+      </div>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('[data-duct-name]').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const i = Number(e.target.getAttribute('data-duct-name'));
+      state.ducts[i].name = e.target.value;
+      saveState();
+    });
+  });
+  container.querySelectorAll('[data-duct-diam]').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const i = Number(e.target.getAttribute('data-duct-diam'));
+      state.ducts[i].diam = e.target.value;
+      saveState();
+      renderDuctsSummary();
+      renderEquipTab();
+      updateProgress();
+    });
+  });
+  container.querySelectorAll('[data-run-dec]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.getAttribute('data-run-dec'));
+      if (state.ducts[i].runs > 1) {
+        state.ducts[i].runs--;
+        saveState();
+        renderDucts();
+      }
+    });
+  });
+  container.querySelectorAll('[data-run-inc]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.getAttribute('data-run-inc'));
+      state.ducts[i].runs++;
+      saveState();
+      renderDucts();
+    });
+  });
+  container.querySelectorAll('[data-duct-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.getAttribute('data-duct-del'));
+      state.ducts.splice(i, 1);
+      saveState();
+      renderDucts();
+      renderEquipTab();
+      updateProgress();
+    });
+  });
+  renderDuctsSummary();
+}
+
+function renderDuctsSummary() {
+  const dict = I18N[state.lang] || I18N.es;
+  const totalRuns = state.ducts.reduce((acc, d) => acc + (Number(d.runs) || 0), 0);
+  const diams = getActiveDiameters().join(' • ') || '-';
+  document.getElementById('ductsSummary').innerHTML = `
+    <span>${dict.totalRuns} <strong>${totalRuns}</strong></span>
+    <span>${dict.activeDiams} <strong>${diams}</strong></span>
+  `;
+}
+
+function renderModules() {
+  const wrap = document.getElementById('moduleChips');
+  wrap.innerHTML = MODULES_DEF.map(m => {
+    const on = !!state.modules[m.id];
+    return `<div class="chip-toggle ${on ? 'on' : ''}" data-mod="${m.id}">
+      <span>${on ? '☑' : '☐'}</span>
+      <span>${m.label}</span>
+    </div>`;
+  }).join('');
+
+  wrap.querySelectorAll('[data-mod]').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.getAttribute('data-mod');
+      state.modules[id] = !state.modules[id];
+      saveState();
+      renderModules();
+      renderEquipTab();
+      updateProgress();
+    });
+  });
+}
+
+function renderCheckRow(item, catKey) {
+  const done = !!state.checked[item.id];
+  const note = state.notes[item.id] || '';
+  return `
+    <div class="check-item ${done ? 'done' : ''}">
+      <div class="check-box" data-toggle="${item.id}">${done ? '✓' : ''}</div>
+      <div class="check-body" data-toggle="${item.id}">
+        <div class="check-title">${escapeHtml(item.text)}</div>
+        ${note ? `<div class="check-meta">📝 ${escapeHtml(note)}</div>` : ''}
+      </div>
+      <div class="item-actions">
+        <button type="button" class="icon-btn" title="Nota / Cantidad" data-note="${item.id}">💬</button>
+        ${item.isCustom ? `<button type="button" class="icon-btn" title="Eliminar" data-del-custom="${catKey}:${item.customIdx}">🗑️</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function bindCheckListEvents(container) {
+  container.querySelectorAll('[data-toggle]').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.getAttribute('data-toggle');
+      state.checked[id] = !state.checked[id];
+      saveState();
+      renderAllLists();
+      updateProgress();
+    });
+  });
+  container.querySelectorAll('[data-note]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-note');
+      const current = state.notes[id] || '';
+      const next = prompt('Nota, cantidad o N° de serie:', current);
+      if (next !== null) {
+        if (next.trim()) state.notes[id] = next.trim();
+        else delete state.notes[id];
+        saveState();
+        renderAllLists();
+      }
+    });
+  });
+  container.querySelectorAll('[data-del-custom]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [cat, idxStr] = btn.getAttribute('data-del-custom').split(':');
+      state.custom[cat].splice(Number(idxStr), 1);
+      saveState();
+      renderAllLists();
+      updateProgress();
+    });
+  });
+}
+
+function renderEquipTab() {
+  const dict = I18N[state.lang] || I18N.es;
+  const groups = buildEquipGroups();
+  const customEquip = (state.custom.equip || []).map((text, idx) => ({
+    id: `equip_c_${idx}`,
+    text,
+    isCustom: true,
+    customIdx: idx
+  }));
+
+  const container = document.getElementById('equipContainer');
+  let html = groups.map(g => `
+    <div class="card">
+      <h2 class="card-title">${escapeHtml(g.title)}</h2>
+      ${g.items.map(it => renderCheckRow(it, 'equip')).join('')}
+    </div>
+  `).join('');
+
+  html += `
+    <div class="card">
+      <h2 class="card-title">Equipos Adicionales de Campaña</h2>
+      ${customEquip.map(it => renderCheckRow(it, 'equip')).join('')}
+      <div class="add-row">
+        <input type="text" id="add-equip-inp" placeholder="${dict.addPlaceholder}">
+        <button type="button" class="btn btn-accent" id="add-equip-btn">${dict.btnAdd}</button>
+      </div>
+    </div>
+  `;
+  container.innerHTML = html;
+  bindCheckListEvents(container);
+
+  document.getElementById('add-equip-btn').addEventListener('click', () => {
+    const inp = document.getElementById('add-equip-inp');
+    if (inp.value.trim()) {
+      state.custom.equip.push(inp.value.trim());
+      inp.value = '';
+      saveState();
+      renderEquipTab();
+      updateProgress();
+    }
+  });
+}
+
+function renderCategoryCard(catKey, titleText) {
+  const dict = I18N[state.lang] || I18N.es;
+  const items = getCategoryItems(catKey);
+  const el = document.getElementById(`cat-${catKey}`);
+  el.innerHTML = `
+    <h2 class="card-title">${titleText}</h2>
+    ${items.map(it => renderCheckRow(it, catKey)).join('')}
+    <div class="add-row">
+      <input type="text" id="add-${catKey}-inp" placeholder="${dict.addPlaceholder}">
+      <button type="button" class="btn btn-accent" id="add-${catKey}-btn">${dict.btnAdd}</button>
+    </div>
+  `;
+  bindCheckListEvents(el);
+  document.getElementById(`add-${catKey}-btn`).addEventListener('click', () => {
+    const inp = document.getElementById(`add-${catKey}-inp`);
+    if (inp.value.trim()) {
+      state.custom[catKey].push(inp.value.trim());
+      inp.value = '';
+      saveState();
+      renderCategoryCard(catKey, titleText);
+      updateProgress();
+    }
+  });
+}
+
+function renderAllLists() {
+  const dict = I18N[state.lang] || I18N.es;
+  renderEquipTab();
+  renderCategoryCard('tools', dict.tabs[2]);
+  renderCategoryCard('consumables', dict.tabs[3]);
+  renderCategoryCard('ppe', dict.tabs[4]);
+  renderCategoryCard('vehicle', dict.tabs[5]);
+}
+
+function updateProgress() {
+  const ids = getAllCheckableIds();
+  const total = ids.length;
+  const done = ids.filter(id => !!state.checked[id]).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progCount').textContent = `${done} / ${total}`;
+  document.getElementById('progPct').textContent = `${pct}%`;
+  document.getElementById('progFill').style.width = `${pct}%`;
+  renderTabs();
+  if (state.activeTab === 6) renderSummaryBreakdown();
+}
+
+function renderSummaryBreakdown() {
+  const dict = I18N[state.lang] || I18N.es;
+  const counts = getTabCounts();
+  const rows = [1, 2, 3, 4, 5].map(idx => {
+    const c = counts[idx];
+    const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
+    return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.86rem;">
+      <span>${dict.tabs[idx]}</span>
+      <strong>${c.done} / ${c.total} (${pct}%)</strong>
+    </div>`;
+  }).join('');
+  document.getElementById('summaryBreakdown').innerHTML = rows;
+}
+
+function buildReportText() {
+  const op = state.op;
+  const lines = [
+    `*ILI FIELD CHECKLIST v1.3.1*`,
+    `Cliente: ${op.client || '-'} | Locación: ${op.location || '-'}`,
+    `Fecha: ${op.date || '-'} | Móvil: ${op.crew || '-'}`,
+    `Armado por: ${op.assembler || '-'} | Controló: ${op.controller || '-'}`,
+    ``,
+    `*DUCTOS Y CORRIDAS:*`
+  ];
+  state.ducts.forEach(d => {
+    lines.push(`• ${d.name || 'Ducto'} (${d.diam}) — ${d.runs} corrida(s)`);
+  });
+
+  const appendSection = (title, items) => {
+    lines.push(``, `*${title.toUpperCase()}:*`);
+    items.forEach(it => {
+      const mark = state.checked[it.id] ? '✅' : '⏳';
+      const note = state.notes[it.id] ? ` [${state.notes[it.id]}]` : '';
+      lines.push(`${mark} ${it.text}${note}`);
+    });
+  };
+
+  buildEquipGroups().forEach(g => appendSection(g.title, g.items));
+  if (state.custom.equip.length) {
+    appendSection('Equipos Adicionales', state.custom.equip.map((t, i) => ({ id: `equip_c_${i}`, text: t })));
+  }
+  appendSection('Herramientas Manuales', getCategoryItems('tools'));
+  appendSection('Consumibles', getCategoryItems('consumables'));
+  appendSection('EPP y Seguridad', getCategoryItems('ppe'));
+  appendSection('Vehículo', getCategoryItems('vehicle'));
+
+  return lines.join('
+');
+}
+
+function preparePrintView() {
+  const op = state.op;
+  const ductsHtml = state.ducts.map(d => `${escapeHtml(d.name || 'Ducto')} (${d.diam} — ${d.runs} corridas)`).join(' | ');
+  document.getElementById('printHeader').innerHTML = `
+    <h2 style="margin:0 0 6px;">ILI FIELD CHECKLIST v1.3.1 — CONTROL PRE-CAMPAÑA</h2>
+    <div style="font-size:0.85rem;">
+      <strong>Cliente:</strong> ${escapeHtml(op.client || '-')} &nbsp;|&nbsp;
+      <strong>Locación:</strong> ${escapeHtml(op.location || '-')} &nbsp;|&nbsp;
+      <strong>Fecha:</strong> ${escapeHtml(op.date || '-')} &nbsp;|&nbsp;
+      <strong>Móvil:</strong> ${escapeHtml(op.crew || '-')}
+    </div>
+    <div style="font-size:0.85rem;margin-top:4px;">
+      <strong>Ductos:</strong> ${ductsHtml}
+    </div>
+  `;
+  document.getElementById('printSigns').innerHTML = `
+    <div class="sign-line">Responsable de Armado<br><strong>${escapeHtml(op.assembler || '______________________')}</strong></div>
+    <div class="sign-line">Controlador del Checklist<br><strong>${escapeHtml(op.controller || '______________________')}</strong></div>
+  `;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+// Bindings iniciales
+function init() {
+  ['Client', 'Location', 'Date', 'Crew', 'Assembler', 'Controller'].forEach(key => {
+    const kLow = key.toLowerCase();
+    const el = document.getElementById(`op${key}`);
+    el.value = state.op[kLow] || '';
+    el.addEventListener('input', e => {
+      state.op[kLow] = e.target.value;
+      saveState();
+    });
+  });
+
+  document.getElementById('addDuctBtn').addEventListener('click', () => {
+    state.ducts.push({ id: 'd' + Date.now(), name: `Ducto ${state.ducts.length + 1}`, diam: '12"', runs: 1 });
+    saveState();
+    renderDucts();
+    renderEquipTab();
+    updateProgress();
+  });
+
+  document.getElementById('cfgLang').addEventListener('change', e => {
+    state.lang = e.target.value;
+    saveState();
+    applyThemeAndLang();
+    renderDuctsSummary();
+    renderAllLists();
+    renderTabs();
+  });
+
+  document.getElementById('cfgTheme').addEventListener('change', e => {
+    state.theme = e.target.value;
+    saveState();
+    applyThemeAndLang();
+  });
+
+  document.getElementById('btnUncheckAll').addEventListener('click', () => {
+    if (confirm('¿Destildar todos los ítems para iniciar una nueva campaña?')) {
+      state.checked = {};
+      saveState();
+      renderAllLists();
+      updateProgress();
+    }
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ili_checklist_${state.op.date || 'backup'}.json`;
+    a.click();
+  });
+
+  document.getElementById('btnImportJson').addEventListener('click', () => {
+    document.getElementById('importFile').click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        state = Object.assign(createDefaultState(), JSON.parse(ev.target.result));
+        saveState();
+        init();
+      } catch (err) {
+        alert('Archivo JSON inválido.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btnResetFactory').addEventListener('click', () => {
+    if (confirm('¿Restaurar toda la app a sus valores y listas originales?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      init();
+    }
+  });
+
+  document.getElementById('btnWhatsapp').addEventListener('click', () => {
+    const dict = I18N[state.lang] || I18N.es;
+    const text = buildReportText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => alert(dict.copiedWa)).catch(() => prompt('Copiá el reporte:', text));
+    } else {
+      prompt('Copiá el reporte:', text);
+    }
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', () => {
+    preparePrintView();
+    window.print();
+  });
+
+  applyThemeAndLang();
+  renderDucts();
+  renderModules();
+  renderAllLists();
+  updateProgress();
+}
+
+init();
+</script>
+</body>
+</html>
