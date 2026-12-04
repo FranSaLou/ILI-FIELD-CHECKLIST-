@@ -797,7 +797,7 @@ function createDefaultState() {
   const na = {};
   const notes = {};
   const edits = {};
-  const custom = { equip: [], tools: [], consumables: [], ppe: [], vehicle: [] };
+  const custom = { equip: [], equipGroups: {}, tools: [], consumables: [], ppe: [], vehicle: [] };
   return {
     activeTab: 0,
     lang: 'es',
@@ -830,11 +830,14 @@ function loadState() {
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
     const def = createDefaultState();
+    const mergedCustom = Object.assign({}, def.custom, parsed.custom);
+    if (!mergedCustom.equipGroups) mergedCustom.equipGroups = {};
     return Object.assign(def, parsed, {
       na: Object.assign({}, def.na, parsed.na),
       edits: Object.assign({}, def.edits, parsed.edits),
       notes: Object.assign({}, def.notes, parsed.notes),
-      checked: Object.assign({}, def.checked, parsed.checked)
+      checked: Object.assign({}, def.checked, parsed.checked),
+      custom: mergedCustom
     });
   } catch (e) {
     return createDefaultState();
@@ -864,28 +867,48 @@ function getActiveDiameters() {
 function buildEquipGroups() {
   const diams = getActiveDiameters();
   const groups = [];
+  const customGroups = (state.custom && state.custom.equipGroups) || {};
+
+  const mapGroupItems = (gKey, baseItems) => {
+    const extra = (customGroups[gKey] || []).map((txt, idx) => {
+      const id = `eqg_${gKey}_c_${idx}`;
+      return {
+        id,
+        text: getItemText(id, txt),
+        isCustom: true,
+        customGroupKey: gKey,
+        customIdx: idx
+      };
+    });
+    return baseItems.concat(extra);
+  };
+
   MODULES_DEF.forEach(mod => {
     if (!state.modules[mod.id]) return;
     if (mod.byDiam) {
       diams.forEach(d => {
         const dKey = d.replace(/[^0-9]/g, '');
+        const gKey = `${mod.id}_${dKey}`;
+        const base = mod.items.map((txt, idx) => {
+          const id = `eq_${mod.id}_${dKey}_${idx}`;
+          return { id, text: getItemText(id, txt.replace(/\{D\}/g, d)), isCustom: false };
+        });
         groups.push({
-          key: `${mod.id}_${dKey}`,
+          key: gKey,
           title: `${mod.label} — ${d}`,
-          items: mod.items.map((txt, idx) => {
-            const id = `eq_${mod.id}_${dKey}_${idx}`;
-            return { id, text: getItemText(id, txt.replace(/\{D\}/g, d)) };
-          })
+          items: mapGroupItems(gKey, base)
         });
       });
     } else {
+      const gKey = mod.id;
+      const base = mod.items.map((txt, idx) => {
+        const id = `eq_${mod.id}_${idx}`;
+        return { id, text: getItemText(id, txt), isCustom: false };
+      });
       groups.push({
-        key: mod.id,
+        key: gKey,
         title: mod.label,
-        items: mod.items.map((txt, idx) => {
-          const id = `eq_${mod.id}_${idx}`;
-          return { id, text: getItemText(id, txt) };
-        })
+        items: mapGroupItems(gKey, base)
       });
     }
   });
@@ -1083,6 +1106,11 @@ function renderCheckRow(item, catKey) {
   const note = state.notes[item.id] || '';
   const cls = isNa ? 'na' : (done ? 'done' : '');
   const boxMark = isNa ? 'N/A' : (done ? '✓' : '');
+  const delAttr = item.isCustom
+    ? (item.customGroupKey
+        ? `data-del-eqgroup="${escapeHtml(item.customGroupKey)}:${item.customIdx}"`
+        : `data-del-custom="${catKey}:${item.customIdx}"`)
+    : '';
   return `
     <div class="check-item ${cls}">
       <div class="check-box" data-toggle="${escapeHtml(item.id)}">${boxMark}</div>
@@ -1094,7 +1122,7 @@ function renderCheckRow(item, catKey) {
         <button type="button" class="icon-btn ${isNa ? 'na-active' : ''}" title="No Aplica (N/A)" data-na="${escapeHtml(item.id)}">N/A</button>
         <button type="button" class="icon-btn" title="Editar ítem" data-edit="${escapeHtml(item.id)}" data-text="${escapeHtml(item.text)}">✏️</button>
         <button type="button" class="icon-btn" title="Nota / Cantidad" data-note="${escapeHtml(item.id)}">💬</button>
-        ${item.isCustom ? `<button type="button" class="icon-btn" title="Eliminar" data-del-custom="${catKey}:${item.customIdx}">🗑️</button>` : ''}
+        ${item.isCustom ? `<button type="button" class="icon-btn" title="Eliminar" ${delAttr}>🗑️</button>` : ''}
       </div>
     </div>
   `;
@@ -1165,6 +1193,17 @@ function bindCheckListEvents(container) {
       updateProgress();
     });
   });
+  container.querySelectorAll('[data-del-eqgroup]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [gKey, idxStr] = btn.getAttribute('data-del-eqgroup').split(':');
+      if (state.custom.equipGroups && state.custom.equipGroups[gKey]) {
+        state.custom.equipGroups[gKey].splice(Number(idxStr), 1);
+        saveState();
+        renderAllLists();
+        updateProgress();
+      }
+    });
+  });
 }
 
 function renderEquipTab() {
@@ -1180,6 +1219,10 @@ function renderEquipTab() {
     <div class="card">
       <h2 class="card-title">${escapeHtml(g.title)}</h2>
       ${g.items.map(it => renderCheckRow(it, 'equip')).join('')}
+      <div class="add-row">
+        <input type="text" id="add-eqg-${escapeHtml(g.key)}-inp" placeholder="${dict.addPlaceholder}">
+        <button type="button" class="btn btn-accent" data-add-eqg="${escapeHtml(g.key)}">${dict.btnAdd}</button>
+      </div>
     </div>
   `).join('');
 
@@ -1195,6 +1238,22 @@ function renderEquipTab() {
   `;
   container.innerHTML = html;
   bindCheckListEvents(container);
+
+  container.querySelectorAll('[data-add-eqg]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const gKey = btn.getAttribute('data-add-eqg');
+      const inp = document.getElementById(`add-eqg-${gKey}-inp`);
+      if (inp && inp.value.trim()) {
+        if (!state.custom.equipGroups) state.custom.equipGroups = {};
+        if (!state.custom.equipGroups[gKey]) state.custom.equipGroups[gKey] = [];
+        state.custom.equipGroups[gKey].push(inp.value.trim());
+        inp.value = '';
+        saveState();
+        renderEquipTab();
+        updateProgress();
+      }
+    });
+  });
 
   document.getElementById('add-equip-btn').addEventListener('click', () => {
     const inp = document.getElementById('add-equip-inp');
