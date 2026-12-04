@@ -820,11 +820,12 @@ function buildEquipGroups() {
     if (!state.modules[mod.id]) return;
     if (mod.byDiam) {
       diams.forEach(d => {
+        const dKey = d.replace(/[^0-9]/g, '');
         groups.push({
-          key: `${mod.id}_${d}`,
+          key: `${mod.id}_${dKey}`,
           title: `${mod.label} — ${d}`,
           items: mod.items.map((txt, idx) => ({
-            id: `eq_${mod.id}_${d}_${idx}`,
+            id: `eq_${mod.id}_${dKey}_${idx}`,
             text: txt.replace(/\{D\}/g, d)
           }))
         });
@@ -1036,13 +1037,13 @@ function renderCheckRow(item, catKey) {
   const note = state.notes[item.id] || '';
   return `
     <div class="check-item ${done ? 'done' : ''}">
-      <div class="check-box" data-toggle="${item.id}">${done ? '✓' : ''}</div>
-      <div class="check-body" data-toggle="${item.id}">
+      <div class="check-box" data-toggle="${escapeHtml(item.id)}">${done ? '✓' : ''}</div>
+      <div class="check-body" data-toggle="${escapeHtml(item.id)}">
         <div class="check-title">${escapeHtml(item.text)}</div>
         ${note ? `<div class="check-meta">📝 ${escapeHtml(note)}</div>` : ''}
       </div>
       <div class="item-actions">
-        <button type="button" class="icon-btn" title="Nota / Cantidad" data-note="${item.id}">💬</button>
+        <button type="button" class="icon-btn" title="Nota / Cantidad" data-note="${escapeHtml(item.id)}">💬</button>
         ${item.isCustom ? `<button type="button" class="icon-btn" title="Eliminar" data-del-custom="${catKey}:${item.customIdx}">🗑️</button>` : ''}
       </div>
     </div>
