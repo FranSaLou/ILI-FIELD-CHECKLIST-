@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ILI Checklist">
+<link id="pwaManifest" rel="manifest">
+<link id="pwaAppleIcon" rel="apple-touch-icon">
 <title>ILI FIELD CHECKLIST v1.3.1 — Fran SaLou</title>
 <style>
   :root {
@@ -631,6 +638,71 @@
 </div>
 
 <script>
+// Configuración PWA (Instalación como App móvil nativa y caché offline)
+(function setupPWA() {
+  const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#b45309"/>
+      </linearGradient>
+    </defs>
+    <rect width="512" height="512" rx="112" fill="url(#g)"/>
+    <g fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M56 154h400M56 358h400"/>
+      <rect x="132" y="196" width="248" height="120" rx="34"/>
+      <path d="M96 196v120M416 196v120M214 196v120M298 196v120"/>
+    </g>
+  </svg>`;
+  const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+  const appleIcon = document.getElementById('pwaAppleIcon');
+  if (appleIcon) appleIcon.href = iconDataUrl;
+
+  const manifestObj = {
+    name: 'ILI FIELD CHECKLIST — Fran SaLou',
+    short_name: 'ILI Checklist',
+    description: 'Control Pre-Campaña de Inspección de Ductos',
+    start_url: location.href.split('#')[0],
+    scope: location.href.substring(0, location.href.lastIndexOf('/') + 1),
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#0d1117',
+    theme_color: '#0d1117',
+    icons: [
+      { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+      { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+    ]
+  };
+  const manifestLink = document.getElementById('pwaManifest');
+  if (manifestLink) {
+    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+  }
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const swCode = `
+      const CACHE = 'ili-checklist-pwa-v131';
+      self.addEventListener('install', e => {
+        e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])).then(() => self.skipWaiting()));
+      });
+      self.addEventListener('activate', e => {
+        e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+      });
+      self.addEventListener('fetch', e => {
+        if (e.request.method !== 'GET') return;
+        e.respondWith(
+          fetch(e.request).then(res => {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put(e.request, copy));
+            return res;
+          }).catch(() => caches.match(e.request))
+        );
+      });
+    `;
+    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+  }
+})();
+
 const STORAGE_KEY = 'ili_field_checklist_v131';
 const DIAMETERS = ['4"','6"','8"','10"','12"','14"','16"','18"','20"','22"','24"','26"','28"','30"','32"','34"','36"'];
 
@@ -961,6 +1033,9 @@ function getTabCounts() {
 
 function applyThemeAndLang() {
   document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+  const themeColors = { dark: '#0d1117', light: '#f4f6f8', amber: '#0c0904' };
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', themeColors[state.theme] || '#0d1117');
   const dict = I18N[state.lang] || I18N.es;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
