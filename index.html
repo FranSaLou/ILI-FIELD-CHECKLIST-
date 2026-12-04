@@ -1218,8 +1218,7 @@ function buildReportText() {
   appendSection('EPP y Seguridad', getCategoryItems('ppe'));
   appendSection('Vehículo', getCategoryItems('vehicle'));
 
-  return lines.join('
-');
+  return lines.join('\n');
 }
 
 function preparePrintView() {
